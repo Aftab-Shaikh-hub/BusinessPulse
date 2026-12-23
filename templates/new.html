@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>New complaint</h1>
+<form method="post" class="card">
+  <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+  <label>Title <input name="title" maxlength="120" required></label>
+  <label>Description (English mein) <textarea name="description" rows="5" required></textarea></label>
+  <button>Submit complaint</button>
+</form>
+{% endblock %}

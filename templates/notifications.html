@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Alerts</h1>
+{% for n in items %}<p>{% if not n.read %}<b>New:</b> {% endif %}{{ n.message }}</p>
+{% else %}<p>Koi alert nahi hai.</p>{% endfor %}
+{% endblock %}

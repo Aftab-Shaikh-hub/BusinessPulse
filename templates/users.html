@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Users</h1>
+<form method="post" action="{{ url_for('add_department') }}" class="row">
+  <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+  <input name="name" placeholder="New department" maxlength="40" required>
+  <button>Add department</button>
+</form>
+{% for u in users %}
+<form method="post" class="row">
+  <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+  <input type="hidden" name="user_id" value="{{ u.id }}">
+  <span>{{ u.name }}<br><small>{{ u.email }}</small></span>
+  <select name="role" aria-label="Role">
+    {% for r in roles %}<option {{ 'selected' if r == u.role }}>{{ r }}</option>{% endfor %}
+  </select>
+  <select name="department" aria-label="Department">
+    <option value="">No department</option>
+    {% for d in departments %}<option {{ 'selected' if d == u.department }}>{{ d }}</option>{% endfor %}
+  </select>
+  <button {{ 'disabled' if u.id == current_user.id }}>Save</button>
+</form>
+{% endfor %}
+{% endblock %}

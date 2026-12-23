@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Tasks</h1>
+{% if people %}
+<form method="post" class="card">
+  <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+  <label>Task <input name="title" maxlength="120" required></label>
+  <label>Assign to <select name="user_id">
+    {% for u in people %}<option value="{{ u.id }}">{{ u.name }}</option>{% endfor %}
+  </select></label>
+  <label>Due date <input type="date" name="due"></label>
+  <button>Assign task</button>
+</form>
+{% endif %}
+{% for t in items %}
+<form method="post" class="row">
+  <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+  <input type="hidden" name="task_id" value="{{ t.id }}">
+  <span>{{ t.title }}<br><small>{{ t.user.name }}, due {{ t.due or "not set" }}</small></span>
+  {% if t.done %}Done{% else %}<button>Mark done</button>{% endif %}
+</form>
+{% else %}<p>Koi task nahi hai.</p>{% endfor %}
+{% endblock %}

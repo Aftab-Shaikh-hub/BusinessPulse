@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ c.title }}</h1>
+<p>{{ c.description }}</p>
+<p>By {{ c.user.name }} on {{ c.created.strftime('%d %b %Y') }}. Department: {{ c.category }}.
+Priority: {{ c.priority }}. Status: {{ c.status }}. Deadline: {{ c.deadline }}.</p>
+{% if staff %}
+<form method="post" class="card">
+  <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+  <label>Status <select name="status">
+    {% for s in statuses %}<option {{ 'selected' if s == c.status }}>{{ s }}</option>{% endfor %}
+  </select></label>
+  {% if current_user.role in ['admin', 'manager'] %}
+  <label>Department <select name="category">
+    {% for d in departments %}<option {{ 'selected' if d == c.category }}>{{ d }}</option>{% endfor %}
+  </select></label>
+  <label>Priority <select name="priority">
+    {% for p in priorities %}<option {{ 'selected' if p == c.priority }}>{{ p }}</option>{% endfor %}
+  </select></label>
+  <label>Deadline <input type="date" name="deadline" value="{{ c.deadline }}"></label>
+  {% endif %}
+  <button>Save changes</button>
+</form>
+{% endif %}
+{% endblock %}

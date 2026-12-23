@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Dashboard</h1>
+<div class="stats">
+  {% for label, value in stats.items() %}
+  <div class="stat {{ label|lower }}"><b>{{ value }}</b>{{ label }}</div>
+  {% endfor %}
+</div>
+{% if items %}
+<h2>By department</h2>
+{% for name, count in by_category.items() %}
+<div class="bar"><span>{{ name }}</span><meter value="{{ count }}" max="{{ items|length }}"></meter><span>{{ count }}</span></div>
+{% endfor %}
+<h2>Department performance (resolved %)</h2>
+{% for name, count in by_category.items() %}
+<div class="bar"><span>{{ name }}</span><meter value="{{ solved[name] }}" max="{{ count }}"></meter><span>{{ (100 * solved[name] / count)|round|int }}%</span></div>
+{% endfor %}
+<h2>Complaints</h2>
+<div class="scroll"><table>
+  <tr><th>Title</th><th>Department</th><th>Priority</th><th>Status</th><th>Deadline</th></tr>
+  {% for c in items %}
+  <tr class="{{ 'late' if c.overdue }}">
+    <td><a href="{{ url_for('complaint', cid=c.id) }}">{{ c.title }}</a></td>
+    <td>{{ c.category }}</td><td>{{ c.priority }}</td><td>{{ c.status }}</td>
+    <td>{{ c.deadline }}{{ " (overdue)" if c.overdue }}</td>
+  </tr>
+  {% endfor %}
+</table></div>
+{% else %}
+<p>Abhi koi complaint nahi hai. <a href="{{ url_for('new_complaint') }}">Pehli complaint submit karo</a>.</p>
+{% endif %}
+{% endblock %}

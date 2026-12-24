@@ -1,32 +1,58 @@
 {% extends "base.html" %}
 {% block content %}
-<h1>Dashboard</h1>
+<h1>Welcome, {{ current_user.name }}</h1>
+<p class="muted">Aapke workspace ka overview.</p>
 <div class="stats">
   {% for label, value in stats.items() %}
-  <div class="stat {{ label|lower }}"><b>{{ value }}</b>{{ label }}</div>
+  <div class="panel stat {{ 'overdue' if label == 'Overdue' }}">{{ label }}<b>{{ value }}</b></div>
   {% endfor %}
 </div>
-{% if items %}
-<h2>By department</h2>
-{% for name, count in by_category.items() %}
-<div class="bar"><span>{{ name }}</span><meter value="{{ count }}" max="{{ items|length }}"></meter><span>{{ count }}</span></div>
+{% set days = {} %}
+{% for c in items|reverse %}
+  {% set key = c.created.strftime('%d %b') %}
+  {% set _ = days.update({key: days.get(key, 0) + 1}) %}
 {% endfor %}
-<h2>Department performance (resolved %)</h2>
-{% for name, count in by_category.items() %}
-<div class="bar"><span>{{ name }}</span><meter value="{{ solved[name] }}" max="{{ count }}"></meter><span>{{ (100 * solved[name] / count)|round|int }}%</span></div>
-{% endfor %}
-<h2>Complaints</h2>
-<div class="scroll"><table>
-  <tr><th>Title</th><th>Department</th><th>Priority</th><th>Status</th><th>Deadline</th></tr>
-  {% for c in items %}
-  <tr class="{{ 'late' if c.overdue }}">
-    <td><a href="{{ url_for('complaint', cid=c.id) }}">{{ c.title }}</a></td>
-    <td>{{ c.category }}</td><td>{{ c.priority }}</td><td>{{ c.status }}</td>
-    <td>{{ c.deadline }}{{ " (overdue)" if c.overdue }}</td>
-  </tr>
-  {% endfor %}
-</table></div>
-{% else %}
-<p>Abhi koi complaint nahi hai. <a href="{{ url_for('new_complaint') }}">Pehli complaint submit karo</a>.</p>
-{% endif %}
+{% set recent = (days.items()|list)[-7:] %}
+<div class="grid">
+  <section class="panel">
+    <h2>Complaints per day</h2>
+    <div class="chart">
+      {% for day, n in recent %}
+      <div><span>{{ n }}</span><i style="height: {{ (120 * n / (recent|map(attribute=1)|max))|round|int }}px"></i><small>{{ day }}</small></div>
+      {% else %}<p>Abhi data nahi hai.</p>{% endfor %}
+    </div>
+  </section>
+  <section class="panel">
+    <h2>Recent complaints</h2>
+    {% for c in items[:5] %}
+    <p class="feed"><a href="{{ url_for('complaint', cid=c.id) }}">{{ c.title }}</a><small>{{ c.user.name }}, {{ c.created.strftime('%d %b') }}</small></p>
+    {% else %}<p>Abhi koi complaint nahi.</p>{% endfor %}
+  </section>
+  <section class="panel">
+    <h2>Department performance</h2>
+    {% for name, n in by_category.items() %}
+    <div class="bar"><span>{{ name }}</span><meter value="{{ solved[name] }}" max="{{ n }}"></meter><span>{{ (100 * solved[name] / n)|round|int }}%</span></div>
+    {% else %}<p>Abhi data nahi hai.</p>{% endfor %}
+  </section>
+  <section class="panel flow">
+    <h2>Workflow automation</h2>
+    <p>Complaint submit hoti hai</p>
+    <p>AI department chunta hai</p>
+    <p>Team ko alert jata hai</p>
+    <p>Overdue ho to High priority</p>
+  </section>
+</div>
+<section class="panel">
+  <h2>All complaints</h2>
+  <div class="scroll"><table>
+    <tr><th>Title</th><th>Department</th><th>Priority</th><th>Status</th><th>Deadline</th></tr>
+    {% for c in items %}
+    <tr class="{{ 'late' if c.overdue }}">
+      <td><a href="{{ url_for('complaint', cid=c.id) }}">{{ c.title }}</a></td>
+      <td>{{ c.category }}</td><td><em class="tag {{ c.priority }}">{{ c.priority }}</em></td>
+      <td><em class="tag">{{ c.status }}</em></td><td>{{ c.deadline }}</td>
+    </tr>
+    {% endfor %}
+  </table></div>
+</section>
 {% endblock %}

@@ -4,35 +4,35 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>BusinessPulse</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=2">
 </head>
-<body>
-  <header>
-    <strong>BusinessPulse</strong>
-    {% if current_user.is_authenticated %}
+<body class="{{ 'app' if current_user.is_authenticated else 'guest' }}">
+  {% if current_user.is_authenticated %}
+  <aside>
+    <strong class="logo">&#9673; BusinessPulse</strong>
     <nav>
-      <a href="{{ url_for('dashboard') }}">Dashboard</a>
-      <a href="{{ url_for('new_complaint') }}">New complaint</a>
-      <a href="{{ url_for('tasks') }}">Tasks</a>
-      <a href="{{ url_for('notifications') }}">Alerts <b id="count"></b></a>
-      {% if current_user.role == 'admin' %}<a href="{{ url_for('users') }}">Users</a>{% endif %}
-      <form method="post" action="{{ url_for('logout') }}">
-        <input type="hidden" name="csrf" value="{{ csrf_token() }}">
-        <button>Log out {{ current_user.name }}</button>
-      </form>
+      {% for endpoint, label in [('dashboard','Overview'), ('new_complaint','New complaint'), ('tasks','Tasks'), ('notifications','Alerts')] %}
+      <a href="{{ url_for(endpoint) }}" class="{{ 'on' if request.endpoint == endpoint }}">{{ label }}{% if endpoint == 'notifications' %} <b id="count"></b>{% endif %}</a>
+      {% endfor %}
+      {% if current_user.role == 'admin' %}<a href="{{ url_for('users') }}" class="{{ 'on' if request.endpoint == 'users' }}">Users</a>{% endif %}
     </nav>
-    {% endif %}
-  </header>
+    <form method="post" action="{{ url_for('logout') }}">
+      <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+      <small>{{ current_user.name }} ({{ current_user.role }})</small>
+      <button>Log out</button>
+    </form>
+  </aside>
+  {% endif %}
   <main>
     {% for message in get_flashed_messages() %}<p class="flash">{{ message }}</p>{% endfor %}
     {% block content %}{% endblock %}
   </main>
-{% if current_user.is_authenticated %}<script>
-  async function poll() {
-    const r = await fetch("{{ url_for('unread') }}");
-    if (r.ok) document.getElementById("count").textContent = (await r.json()).count || "";
-  }
-  poll(); setInterval(poll, 10000);
-</script>{% endif %}
+  {% if current_user.is_authenticated %}<script>
+    async function poll() {
+      const r = await fetch("{{ url_for('unread') }}");
+      if (r.ok) document.getElementById("count").textContent = (await r.json()).count || "";
+    }
+    poll(); setInterval(poll, 10000);
+  </script>{% endif %}
 </body>
 </html>
